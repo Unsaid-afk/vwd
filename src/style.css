@@ -1,0 +1,408 @@
+:root {
+  /* Vibrant & Rich Palette */
+  --c-rose: #ff4757;
+  --c-rose-light: #ff6b81;
+  --c-gold: #ffa502;
+  --c-choco: #5352ed;
+  /* Using a cool purple/blue for contrast instead of brown */
+  --c-teddy: #ff7f50;
+  --c-promise: #2ed573;
+  --c-hug: #eccc68;
+  --c-kiss: #ff6348;
+  --c-love: #ff4757;
+
+  --glass-bg: rgba(255, 255, 255, 0.25);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+
+  --font-primary: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Pacifico', cursive;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-primary);
+  color: #2c3e50;
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Animated Colorful Mesh Gradient */
+  background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>') 12 12, auto;
+}
+
+@keyframes gradientBG {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Utilities */
+.glass {
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.full-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 900;
+  background: rgba(255, 255, 255, 0.95);
+  /* slightly opaque to cover vivid bg */
+  display: none;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.full-screen.active {
+  display: flex;
+  animation: slideUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Hub Layout */
+#app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+header h1 {
+  font-family: var(--font-heading);
+  font-size: 4rem;
+  margin-bottom: 0.5rem;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  background: none;
+  /* Override previous gradient */
+  -webkit-text-fill-color: initial;
+}
+
+header p {
+  color: white;
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin-bottom: 3rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+  padding: 1rem;
+}
+
+/* Colorful Tiles */
+.day-tile {
+  background: rgba(255, 255, 255, 0.8);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid white;
+}
+
+.day-tile:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+.day-tile.locked {
+  background: rgba(0, 0, 0, 0.2);
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.8;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.day-tile.completed {
+  border: 4px solid #fff;
+  /* Add a "stamp" effect */
+}
+
+.day-tile.completed::after {
+  content: '✓';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #2ed573;
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.day-number {
+  font-size: 1.2rem;
+  font-weight: 700;
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  opacity: 0.6;
+}
+
+.emoji {
+  font-size: 5rem;
+  transition: transform 0.3s;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+}
+
+.day-tile:hover .emoji {
+  transform: scale(1.2) rotate(10deg);
+}
+
+.day-title {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  margin-top: 1rem;
+  color: #2d3436;
+}
+
+/* Individual Tile Theme Colors via nth-child for variety */
+.day-tile[data-day="1"] {
+  background: linear-gradient(135deg, #fff0f0 0%, #ffcfcf 100%);
+  color: var(--c-rose);
+}
+
+.day-tile[data-day="2"] {
+  background: linear-gradient(135deg, #fffdf0 0%, #ffeaa7 100%);
+  color: var(--c-gold);
+}
+
+.day-tile[data-day="3"] {
+  background: linear-gradient(135deg, #f0f3ff 0%, #a29bfe 100%);
+  color: var(--c-choco);
+}
+
+.day-tile[data-day="4"] {
+  background: linear-gradient(135deg, #fff0ea 0%, #fab1a0 100%);
+  color: var(--c-teddy);
+}
+
+.day-tile[data-day="5"] {
+  background: linear-gradient(135deg, #eafff5 0%, #55efc4 100%);
+  color: var(--c-promise);
+}
+
+.day-tile[data-day="6"] {
+  background: linear-gradient(135deg, #fffce0 0%, #ffeaa7 100%);
+  color: var(--c-hug);
+}
+
+.day-tile[data-day="7"] {
+  background: linear-gradient(135deg, #ffe0e0 0%, #ff7675 100%);
+  color: var(--c-kiss);
+}
+
+.day-tile[data-day="8"] {
+  background: linear-gradient(135deg, #ffa8a8 0%, #ff4757 100%);
+  color: white;
+}
+
+.day-tile[data-day="8"] .day-title {
+  color: white;
+}
+
+/* Interactive Elements */
+.btn {
+  padding: 15px 35px;
+  border-radius: 50px;
+  border: none;
+  background: linear-gradient(45deg, #ff6b6b, #ee5253);
+  color: white;
+  font-weight: 700;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 10px 20px rgba(238, 82, 83, 0.3);
+  font-family: var(--font-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 25px rgba(238, 82, 83, 0.5);
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: white;
+  color: #333;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+/* Modals */
+.full-screen h2 {
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  color: #ff4757;
+  margin: 40px 0 10px;
+}
+
+.full-screen p {
+  font-size: 1.5rem;
+  color: #636e72;
+  margin-bottom: 30px;
+}
+
+/* Specific Day Improvements */
+
+/* Day 1: Roses */
+#bouquet-container {
+  min-height: 400px;
+  width: 80%;
+  max-width: 500px;
+  border: 4px dashed #ff9ff3;
+  background: #fff0f5;
+  border-radius: 30px;
+  margin: 20px auto;
+  position: relative;
+  overflow: hidden;
+}
+
+#roses-source .rose {
+  font-size: 3.5rem;
+  transition: transform 0.2s;
+}
+
+#roses-source .rose:hover {
+  transform: scale(1.2);
+}
+
+/* Day 2 */
+#propose-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 60vh;
+}
+
+#yes-btn {
+  background: linear-gradient(45deg, #2ed573, #7bed9f);
+  box-shadow: 0 10px 20px rgba(46, 213, 115, 0.3);
+}
+
+/* Day 3: Choco */
+.chocolate {
+  background: linear-gradient(135deg, #6ab04c 0%, #badc58 100%);
+  /* Wrapper color */
+  border-radius: 10px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+  font-size: 2rem;
+}
+
+.chocolate.unwrapped {
+  background: #5d4037;
+  color: white;
+  font-size: 1rem;
+  padding: 5px;
+}
+
+/* Day 5: Promise */
+#promise-canvas {
+  border: 4px solid #7efff5;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Floating Hearts */
+.heart-particle {
+  position: fixed;
+  color: #ff4757;
+  font-size: 2rem;
+  pointer-events: none;
+  animation: floatUp 3s ease-in forwards;
+  z-index: 2000;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .day-tile {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+}
