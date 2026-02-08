@@ -40,6 +40,33 @@ function updateSpotify(dayIndex) {
   }
 }
 
+// Music Toggle Function
+function toggleMusic() {
+  const iframe = $('#spotify-player');
+  const btn = $('#music-toggle-btn');
+
+  if (!iframe) return;
+
+  // Check current state (default is visible)
+  const isHidden = iframe.style.opacity === '0';
+
+  if (isHidden) {
+    // Show
+    iframe.style.opacity = '1';
+    iframe.style.height = '80px';
+    iframe.style.pointerEvents = 'all';
+    iframe.style.transform = 'translateY(0)';
+    if (btn) btn.innerText = '🔽';
+  } else {
+    // Hide
+    iframe.style.opacity = '0';
+    iframe.style.height = '0px';
+    iframe.style.pointerEvents = 'none';
+    iframe.style.transform = 'translateY(20px)';
+    if (btn) btn.innerText = '🎵';
+  }
+}
+
 
 
 
@@ -434,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Music Button
-  const musicBtn = $('#music-control');
+  const musicBtn = $('#music-toggle-btn');
   if (musicBtn) {
     musicBtn.onclick = toggleMusic;
   }
